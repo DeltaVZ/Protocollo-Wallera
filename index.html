@@ -7,11 +7,30 @@
   <title>Protocollo Wallera — Il Film</title>
   <meta name="description"
     content="Protocollo Wallera, il sequel di La guerra delle wallere. Il culto della wallera è vivo. I tre eroi affrontano il nemico più grande di tutti.">
+
+  <!-- I font partono subito, senza aspettare il CSS -->
+  <link rel="preload" href="fonts/Platinum Sign Over.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Platinum Sign Under.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/xolonium/Xolonium-Regular.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Il pulsante dell'intro resta nascosto finché i font non sono pronti (massimo 2 secondi) -->
+  <script>
+    document.documentElement.classList.add('fonts-loading');
+    Promise.race([
+      Promise.all([
+        document.fonts.load('1em "Platinum Sign Over"'),
+        document.fonts.load('1em "Platinum Sign Under"'),
+        document.fonts.load('1em "Xolonium"')
+      ]),
+      new Promise(r => setTimeout(r, 2000))
+    ]).then(() => document.documentElement.classList.remove('fonts-loading'));
+  </script>
+
   <style>
     /* ============ FONT LOCALI ============ */
     @font-face {
       font-family: 'Platinum Sign Over';
-      src: url('fonts/Platinum Sign Over.ttf') format('truetype');
+      src: url('fonts/Platinum Sign Over.woff2') format('woff2');
       font-weight: normal;
       font-style: normal;
       font-display: swap;
@@ -19,7 +38,7 @@
 
     @font-face {
       font-family: 'Platinum Sign Under';
-      src: url('fonts/Platinum Sign Under.ttf') format('truetype');
+      src: url('fonts/Platinum Sign Under.woff2') format('woff2');
       font-weight: normal;
       font-style: normal;
       font-display: swap;
@@ -27,7 +46,7 @@
 
     @font-face {
       font-family: 'Xolonium';
-      src: url('fonts/xolonium/Xolonium-Regular.ttf') format('truetype');
+      src: url('fonts/xolonium/Xolonium-Regular.woff2') format('woff2');
       font-weight: normal;
       font-style: normal;
       font-display: swap;
@@ -35,7 +54,7 @@
 
     @font-face {
       font-family: 'Xolonium';
-      src: url('fonts/xolonium/Xolonium-Bold.ttf') format('truetype');
+      src: url('fonts/xolonium/Xolonium-Bold.woff2') format('woff2');
       font-weight: bold;
       font-style: normal;
       font-display: swap;
@@ -124,8 +143,10 @@
       border-radius: 999px;
       cursor: pointer;
       box-shadow: 0 0 30px rgba(255, 255, 255, .25);
-      transition: box-shadow .2s ease, transform .2s ease;
+      transition: opacity .3s ease, box-shadow .2s ease, transform .2s ease;
     }
+
+    html.fonts-loading .intro-start { opacity: 0; }
 
     .intro-start:hover,
     .intro-start:focus-visible {
@@ -531,7 +552,7 @@
       <p class="tagline">«Le Wallere sono cadute. Ma la fede... Rimane»</p>
       <p class="release">
         <span class="release-label">Il protocollo si attiva il</span>
-        <time class="platinum" datetime="2027-01-23" data-text="23.01.2027">23. 01. 2027</time>
+        <time class="platinum" datetime="2027-01-23" data-text="23. 01. 2027">23. 01. 2027</time>
       </p>
       <a class="cta" href="#trailer">Guarda il trailer ▶</a>
     </div>
@@ -653,7 +674,7 @@
   <!-- ============ DATA DI USCITA (FINALE) ============ -->
   <section class="release release-final">
     <span class="release-label">Il protocollo si attiva il</span>
-    <time class="platinum" datetime="2027-01-23" data-text="23.01.2027">23. 01. 2027</time>
+    <time class="platinum" datetime="2027-01-23" data-text="23. 01. 2027">23. 01. 2027</time>
   </section>
 
   <!-- ============ FOOTER ============ -->
