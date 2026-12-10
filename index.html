@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protocollo Wallera — Il Film</title>
+  <meta name="description"
+    content="Protocollo Wallera, il sequel di La guerra delle wallere. Il culto della wallera è vivo. I tre eroi affrontano il nemico più grande di tutti.">
+  <style>
+    /* ============ FONT LOCALI ============ */
+    @font-face {
+      font-family: 'Platinum Sign Over';
+      src: url('fonts/Platinum Sign Over.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Platinum Sign Under';
+      src: url('fonts/Platinum Sign Under.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Xolonium';
+      src: url('fonts/xolonium/Xolonium-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Xolonium';
+      src: url('fonts/xolonium/Xolonium-Bold.ttf') format('truetype');
+      font-weight: bold;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* ============ RESET & BASE ============ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #050508;
+      color: #e8e8f0;
+      font-family: 'Xolonium', sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { color: #fff; text-decoration: none; }
+    a:hover { color: #cfcfd4; }
+
+    /* Nasconde un elemento alla vista ma lo lascia a screen reader e Google */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* Testo a due strati Platinum: Over bianco davanti, Under nero dietro */
+    .platinum {
+      font-family: 'Platinum Sign Over', sans-serif;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      position: relative;
+      display: inline-block;
+      isolation: isolate;
+    }
+
+    .platinum::before {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      font-family: 'Platinum Sign Under', sans-serif;
+      color: #000;
+      z-index: -1;
+    }
+
+    /* ============ INTRO ============ */
+    /* Finché l'intro è attiva: niente scroll e animazioni dell'hero in pausa */
+    body.intro-active { overflow: hidden; }
+
+    body.intro-active .hero-poster,
+    body.intro-active .hero .tagline,
+    body.intro-active .hero .release,
+    body.intro-active .hero .cta {
+      animation-play-state: paused;
+    }
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: #050508;
+      transition: opacity .8s ease;
+    }
+
+    .intro.is-done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-start {
+      font-family: inherit;
+      font-size: clamp(1.4rem, 4.5vw, 2.4rem);
+      padding: 1rem 2.4rem;
+      background: transparent;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(255, 255, 255, .25);
+      transition: box-shadow .2s ease, transform .2s ease;
+    }
+
+    .intro-start:hover,
+    .intro-start:focus-visible {
+      transform: scale(1.03);
+      box-shadow: 0 0 60px rgba(255, 255, 255, .55);
+      outline: none;
+    }
+
+    .intro-loader {
+      width: min(460px, 85vw);
+      text-align: center;
+    }
+
+    .intro-loader .platinum {
+      font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+      margin-bottom: 1.2rem;
+    }
+
+    .intro-bar {
+      height: 16px;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 2px;
+      box-shadow: 0 0 25px rgba(255, 255, 255, .25);
+    }
+
+    .intro-fill {
+      height: 100%;
+      width: 0;
+      background: #fff;
+      border-radius: 999px;
+      box-shadow: 0 0 15px rgba(255, 255, 255, .8);
+    }
+
+    .intro-pct {
+      margin-top: .8rem;
+      color: #a2a2ae;
+      font-size: .9rem;
+      letter-spacing: .1em;
+    }
+
+    /* Pulsante musica, compare dopo l'intro */
+    .music-toggle {
+      position: fixed;
+      right: 1.2rem;
+      bottom: 1.2rem;
+      z-index: 50;
+      font-family: inherit;
+      font-size: .85rem;
+      color: #fff;
+      background: rgba(5, 5, 8, .8);
+      border: 1px solid rgba(255, 255, 255, .4);
+      border-radius: 999px;
+      padding: .55rem 1rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .music-toggle:hover { border-color: #fff; }
+
+    /* ============ SFONDO STELLATO ============ */
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .stars::before,
+    .stars::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+        radial-gradient(1px 1px at 90px 140px, rgba(255, 255, 255, .8), transparent),
+        radial-gradient(2px 2px at 160px 60px, rgba(255, 255, 255, .9), transparent),
+        radial-gradient(1px 1px at 230px 200px, rgba(255, 255, 255, .7), transparent),
+        radial-gradient(1px 1px at 300px 90px, rgba(255, 255, 255, .85), transparent),
+        radial-gradient(2px 2px at 50px 250px, rgba(255, 255, 255, .6), transparent),
+        radial-gradient(1px 1px at 270px 300px, rgba(255, 255, 255, .75), transparent),
+        radial-gradient(1px 1px at 130px 320px, rgba(255, 255, 255, .8), transparent);
+      background-size: 350px 350px;
+    }
+
+    .stars::after {
+      background-position: 80px 120px;
+      opacity: .5;
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: .3; }
+      to { opacity: .7; }
+    }
+
+    /* ============ HERO ============ */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding-bottom: 4rem;
+    }
+
+    /* Poster a tutta larghezza, che sfuma nel nero in basso */
+    .hero-poster {
+      width: 100%;
+      -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+      animation: heroIn 1s ease-out both;
+    }
+
+    .hero-content {
+      position: relative;
+      margin-top: 2rem;
+      padding: 0 1.5rem;
+    }
+
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(24px) scale(.98); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .hero .tagline {
+      font-size: clamp(1.05rem, 2.5vw, 1.4rem);
+      color: #c9c9d2;
+      font-style: italic;
+      text-shadow: 0 2px 12px #000;
+      animation: heroIn 1.2s .3s ease-out both;
+    }
+
+    /* ============ DATA DI USCITA ============ */
+    .release {
+      margin-top: 1.8rem;
+      text-align: center;
+    }
+
+    .hero .release { animation: heroIn 1.2s .38s ease-out both; }
+
+    .release-label {
+      display: block;
+      color: #a2a2ae;
+      font-style: italic;
+      margin-bottom: .3rem;
+    }
+
+    .release .platinum { font-size: clamp(2rem, 6vw, 3.6rem); }
+
+    .release-final {
+      padding-top: 0;
+      padding-bottom: 6rem;
+    }
+
+    .hero .cta {
+      margin-top: 2rem;
+      display: inline-block;
+      padding: .9rem 2.4rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: #050508;
+      background: linear-gradient(90deg, #ffffff, #e4e4e8);
+      border-radius: 999px;
+      box-shadow: 0 0 30px rgba(255, 255, 255, .4);
+      transition: transform .15s ease, box-shadow .15s ease;
+      animation: heroIn 1.2s .45s ease-out both;
+    }
+
+    .hero .cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(255, 255, 255, .65);
+      color: #050508;
+    }
+
+    /* ============ SEZIONI GENERICHE ============ */
+    section {
+      padding: 5rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-family: 'Platinum Sign Over', sans-serif;
+      isolation: isolate;
+      text-align: center;
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: .8rem;
+      color: #fff;
+      text-shadow: 0 3px 0 #000;
+      position: relative;
+    }
+
+    .section-title::before {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      font-family: 'Platinum Sign Under', sans-serif;
+      color: #000;
+      z-index: -1;
+      text-shadow: none;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: #dcdce2;
+      font-style: italic;
+      margin-bottom: 3rem;
+      font-size: 1.1rem;
+    }
+
+    .divider {
+      width: 80px;
+      height: 3px;
+      margin: 0 auto 3rem;
+      background: linear-gradient(90deg, transparent, #fff, transparent);
+    }
+
+    /* ============ STORIA ============ */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .story-grid { grid-template-columns: 1fr; }
+    }
+
+    .story-text h3 {
+      font-size: 1.35rem;
+      color: #e8e8f0;
+      margin-bottom: .8rem;
+      letter-spacing: .03em;
+    }
+
+    .story-text p {
+      margin-bottom: 1.2rem;
+      color: #c9c9d2;
+    }
+
+    .story-link {
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, .5);
+      transition: border-color .15s ease, color .15s ease;
+    }
+
+    .story-link:hover {
+      color: #fff;
+      border-bottom-color: #fff;
+    }
+
+    .story-poster {
+      width: min(340px, 80vw);
+      margin: 0 auto;
+      border-radius: 14px;
+      box-shadow: 0 0 50px rgba(255, 255, 255, .2);
+    }
+
+    /* ============ PERSONAGGI ============ */
+    .characters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .char-card {
+      background: linear-gradient(180deg, rgba(20, 22, 38, .9), rgba(10, 11, 20, .95));
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .char-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 255, 255, .5);
+      box-shadow: 0 10px 50px rgba(255, 255, 255, .15);
+    }
+
+    .char-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .char-body { padding: 1.4rem 1.5rem 1.7rem; }
+
+    .char-name {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: .03em;
+    }
+
+    .char-title {
+      display: inline-block;
+      margin: .3rem 0 .9rem;
+      font-size: .8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #fff;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 999px;
+      padding: .25rem .8rem;
+    }
+
+    .char-desc { color: #b7b7c2; font-size: .95rem; }
+
+    .char-quote {
+      margin-top: .9rem;
+      padding-top: .9rem;
+      border-top: 1px dashed rgba(255, 255, 255, .2);
+      font-style: italic;
+      color: #9c9caa;
+      font-size: .88rem;
+    }
+
+    /* ============ TRAILER ============ */
+    .trailer { padding-bottom: 3rem; }
+
+    .trailer-wrap {
+      position: relative;
+      padding-top: 56.25%; /* 16:9 */
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 80px rgba(255, 255, 255, .18);
+      border: 1px solid rgba(255, 255, 255, .25);
+    }
+
+    .trailer-wrap iframe,
+    .trailer-wrap video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    /* ============ FOOTER ============ */
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.5rem 3.5rem;
+      color: #75758a;
+      font-size: .9rem;
+      border-top: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    footer .watermelon { font-size: 1.6rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+
+  <!-- Se JavaScript è disattivato, l'intro non blocca la pagina -->
+  <noscript>
+    <style>
+      .intro { display: none; }
+      body.intro-active { overflow: auto; }
+      body.intro-active .hero-poster,
+      body.intro-active .hero .tagline,
+      body.intro-active .hero .release,
+      body.intro-active .hero .cta { animation-play-state: running; }
+    </style>
+  </noscript>
+</head>
+
+<body class="intro-active">
+
+  <!-- ============ INTRO ============ -->
+  <div class="intro" id="intro">
+    <button class="intro-start" id="intro-start" type="button">
+      <span class="platinum" data-text="Attiva il protocollo">Attiva il protocollo</span>
+    </button>
+
+    <div class="intro-loader" id="intro-loader" hidden>
+      <span class="platinum" data-text="Caricamento protocollo">Caricamento protocollo</span>
+      <div class="intro-bar" role="progressbar" aria-label="Caricamento" aria-valuemin="0" aria-valuemax="100"
+        aria-valuenow="0" id="intro-bar">
+        <div class="intro-fill" id="intro-fill"></div>
+      </div>
+      <p class="intro-pct" id="intro-pct">0%</p>
+    </div>
+  </div>
+
+  <audio id="tema" src="Content/tema.mp3" preload="auto"></audio>
+  <button class="music-toggle" id="music-toggle" type="button" aria-pressed="true" hidden>🔊 Musica</button>
+
+  <div class="stars" aria-hidden="true"></div>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <h1 class="sr-only">Protocollo Wallera</h1>
+    <img class="hero-poster" src="Content/Website_Poster.png"
+      alt="Poster di Protocollo Wallera — tre uomini in tuta WALLERA GANG, un gatto nero, un cocomero e astronavi nello spazio">
+    <div class="hero-content">
+      <p class="tagline">«Le Wallere sono cadute. Ma la fede... Rimane»</p>
+      <p class="release">
+        <span class="release-label">Il protocollo si attiva il</span>
+        <time class="platinum" datetime="2027-01-23" data-text="23.01.2027">23. 01. 2027</time>
+      </p>
+      <a class="cta" href="#trailer">Guarda il trailer ▶</a>
+    </div>
+  </header>
+
+  <!-- ============ STORIA ============ -->
+  <section id="storia">
+    <h2 class="section-title" data-text="La Storia">La Storia</h2>
+    <p class="section-sub">Dalla guerra delle Wallere nasce la Wallera Gang</p>
+    <div class="divider"></div>
+    <div class="story-grid">
+      <div class="story-text">
+        <h3>Dove eravamo rimasti</h3>
+        <p>
+          In <strong>«La guerra delle wallere»</strong>, il destino del mondo si decise in una
+          battaglia epica: <strong>Maradona</strong> e <strong>Dark Maradona</strong> si annientarono
+          a vicenda in un'esplosione di gloria, pizze e combattimenti interplanetari, mentre le wallere di Dark Maradona
+          cadevano, sconfitte dalla Wallera Gang. Una battaglia è stata vinta. Ma la guerra? È ancora tutta da decidere.
+        </p>
+        <p>
+          <a class="story-link" href="https://www.youtube.com/watch?v=AddVPFRninA" target="_blank" rel="noopener">
+            Clicca qui per vedere il capolavoro «La Guerra delle Wallere» ▶
+          </a>
+        </p>
+        <h3>Il Culto Della Wallera</h3>
+        <p>
+          Il <strong>culto della wallera</strong> è più forte di ogni esplosione: continua a vivere,
+          nei templi, su WhatsApp, sui muri dei bagni degli autogrill, ma soprattutto a Napoli. E i tre eroi che
+          restano senza Maradona, senza scuse, devono affrontare un nemico misterioso venuto dallo spazio.
+        </p>
+      </div>
+      <img class="story-poster" src="Content/COVER_MOVIE.png" alt="Copertina del film Protocollo Wallera">
+    </div>
+  </section>
+
+  <!-- ============ PERSONAGGI ============ -->
+  <section id="personaggi">
+    <h2 class="section-title" data-text="I Protagonisti">I Protagonisti</h2>
+    <p class="section-sub">Tre wajoni. Un obiettivo. Zero neuroni</p>
+    <div class="divider"></div>
+    <div class="characters">
+
+      <!-- SERGIO O' MARIUOL-->
+      <article class="char-card">
+        <img class="char-img" src="Content/Sergio.png" alt="Sergio, il dottore della nutrizione">
+        <div class="char-body">
+          <h3 class="char-name">Sergio</h3>
+          <span class="char-title">O' Dottor 'ra nutrizion</span>
+          <p class="char-desc">
+            Sempre in camice bianco. Sempre serio. Sempre convinto che ogni problema del mondo
+            si risolva con la dieta giusta. Se un nemico spaziale minaccia la Terra e tutto l'universo, Sergio lo
+            affronta con un piano alimentare bilanciato: macronutrienti al 40%, idratazione
+            al 30%, un 20% di puro estratto di porchetta e 10% di video ritardati su Instagram.
+            L'idratazione chiaramente da Coca-Cola.
+          </p>
+          <p class="char-quote">«Signor paziente, lei è chiatto perché non mangia abbastanza porchetta. Beve almeno 12
+            litri di Coca-Cola al giorno?»</p>
+        </div>
+      </article>
+
+      <!-- COCOMERO O' COCOMERETT-->
+      <article class="char-card">
+        <img class="char-img" src="Content/Cocomero.png" alt="Cocomero, il Cocomero King">
+        <div class="char-body">
+          <h3 class="char-name">Cocomero</h3>
+          <span class="char-title">COCOMERO KING</span>
+          <p class="char-desc">
+            Ossessionato — anzi, <em>coronato</em> — dai cocomeri. Ne possiede circa 4.000,
+            li chiama per nome, e sostiene che la risposta a tutte le domande sull'universo risieda nei
+            cocomeri. Il suo posto preferito al mondo? Il fruttivendolo più fornito di Roma.
+            La sua corona è di buccia d'anguria: non si sa se sia finta, né se lui lo sappia.
+            Giura a Carmine di installare Linux, ma non si sa se lo farà mai davvero.
+          </p>
+          <p class="char-quote">«Per i cocomeri? Bestemmierei anche»</p>
+        </div>
+      </article>
+
+      <!-- CARMINE O' PUPARUOL-->
+      <article class="char-card">
+        <img class="char-img" src="Content/Carmine.png" alt="Carmine, il distributore di Linux">
+        <div class="char-body">
+          <h3 class="char-name">Carmine</h3>
+          <span class="char-title">Linux Master Race</span>
+          <p class="char-desc">
+            Lucidità: variabile. Armamento: un fucile a pompa che tiene sempre accanto a sé,
+            "perché non si sa mai quando serve". Missione di vita: convincere <em>tutti</em> —
+            amici, nemici, le wallere stesse, Gesù Cristo in croce e Maccio Capatonda — a mettersi Linux.
+            Parla di distro per ore e ore, e la voglia di dirgli che ha rotto il
+            cazzo sale esponenzialmente per ogni secondo che passa.
+          </p>
+          <p class="char-quote">«Mettiti Linux» e se ne va...</p>
+        </div>
+      </article>
+
+    </div>
+
+    <p class="section-sub" style="margin-top: 2.5rem;">
+      La <strong>Wallera Gang</strong> non è solo loro tre: <strong>Limoncella</strong>, <strong>Babà</strong>
+      e <strong>Secco</strong> si uniranno alla lotta?
+    </p>
+  </section>
+
+  <!-- ============ TRAILER ============ -->
+  <section id="trailer" class="trailer">
+    <h2 class="section-title" data-text="Il Trailer">Il Trailer</h2>
+    <p class="section-sub">Premi play. Fidati del protocollo.</p>
+    <div class="divider"></div>
+    <div class="trailer-wrap">
+      <!-- Trailer su YouTube (disattivato)
+      <iframe src="https://www.youtube.com/embed/AddVPFRninA" title="Protocollo Wallera — Trailer ufficiale"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+      -->
+      <video id="trailer-video" src="Content/trailer.mp4" title="Protocollo Wallera — Trailer ufficiale" controls
+        preload="metadata" playsinline poster="Content/Website_Poster.png"></video>
+    </div>
+  </section>
+
+  <!-- ============ DATA DI USCITA (FINALE) ============ -->
+  <section class="release release-final">
+    <span class="release-label">Il protocollo si attiva il</span>
+    <time class="platinum" datetime="2027-01-23" data-text="23.01.2027">23. 01. 2027</time>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="watermelon">🍉</div>
+    <p>Nessun cocomero è stato maltrattato durante le riprese. Altrimenti O' Cocomerett ci fucilava</p>
+  </footer>
+
+  <script>
+    const DURATA_CARICAMENTO = 12000; // millisecondi
+    const VOLUME = 0.4;
+
+    const intro = document.getElementById('intro');
+    const startBtn = document.getElementById('intro-start');
+    const loader = document.getElementById('intro-loader');
+    const bar = document.getElementById('intro-bar');
+    const fill = document.getElementById('intro-fill');
+    const pct = document.getElementById('intro-pct');
+    const tema = document.getElementById('tema');
+    const musicBtn = document.getElementById('music-toggle');
+
+    startBtn.focus();
+
+    startBtn.addEventListener('click', () => {
+      startBtn.hidden = true;
+      loader.hidden = false;
+
+      let inizio = null;
+      function avanza(ora) {
+        if (inizio === null) inizio = ora;
+        const p = Math.min((ora - inizio) / DURATA_CARICAMENTO, 1);
+        const n = Math.round(p * 100);
+        fill.style.width = n + '%';
+        pct.textContent = n + '%';
+        bar.setAttribute('aria-valuenow', n);
+        if (p < 1) requestAnimationFrame(avanza);
+        else entra();
+      }
+
+      // La barra parte nell'istante in cui la canzone inizia davvero a suonare
+      tema.volume = VOLUME;
+      tema.addEventListener('playing', () => requestAnimationFrame(avanza), { once: true });
+      tema.play().catch(() => requestAnimationFrame(avanza)); // se l'audio fallisce, la barra parte comunque
+    });
+
+    function entra() {
+      document.body.classList.remove('intro-active');
+      intro.classList.add('is-done');
+      musicBtn.hidden = false;
+      setTimeout(() => intro.remove(), 900);
+    }
+
+    function aggiornaPulsante() {
+      const suona = !tema.paused;
+      musicBtn.textContent = suona ? '🔊 Musica' : '🔇 Musica';
+      musicBtn.setAttribute('aria-pressed', suona);
+    }
+
+    musicBtn.addEventListener('click', () => {
+      if (tema.paused) tema.play().catch(() => {});
+      else tema.pause();
+    });
+    tema.addEventListener('play', aggiornaPulsante);
+    tema.addEventListener('pause', aggiornaPulsante);
+    tema.addEventListener('ended', aggiornaPulsante);
+
+    // Quando parte il trailer, la musica si ferma
+    document.getElementById('trailer-video').addEventListener('play', () => tema.pause());
+
+    /* Versione per il trailer su YouTube (disattivata)
+    window.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (document.activeElement && document.activeElement.tagName === 'IFRAME') tema.pause();
+      }, 0);
+    });
+    */
+  </script>
+
+</body>
+
+</html>
